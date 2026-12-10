@@ -1,10 +1,10 @@
+import dotenv from "dotenv";
+
+dotenv.config({ path: ".env.local" });
+
 import { randomUUID } from "node:crypto";
-import { config } from "dotenv";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
-
-config({ path: ".env.local" });
-
 // SAMPLE FILES ONLY: blank placeholder PDFs and a 1x1 PNG. Never use for real documents.
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
@@ -38,6 +38,9 @@ const PLAN = [
   { type: "MARKSHEET_10", mime: "application/pdf", ext: "pdf" },
   { type: "MARKSHEET_12", mime: "application/pdf", ext: "pdf" },
   { type: "COMMUNITY_CERTIFICATE", mime: "application/pdf", ext: "pdf" },
+  { type: "DEGREE_CERTIFICATE", mime: "application/pdf", ext: "pdf" },
+  { type: "TRANSFER_CERTIFICATE", mime: "application/pdf", ext: "pdf" },
+  { type: "AADHAAR_DOCUMENT", mime: "application/pdf", ext: "pdf" },
 ] as const;
 
 async function main() {

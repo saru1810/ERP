@@ -1,42 +1,72 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+
 import {
   ArrowLeft,
+  Archive,
   Award,
   BookOpen,
   ClipboardList,
-  Construction,
+  Download,
+  FolderOpen,
   GraduationCap,
-  Archive, FolderOpen,
   IndianRupee,
   SearchX,
   TrendingUp,
 } from "lucide-react";
+
 import { DocumentsView } from "@/components/portal/student/documents-view";
-import { countDocuments, getDocuments } from "@/lib/data/documents";
-import { outlineButtonClass } from "@/lib/utils";
 import { SectionCard } from "@/components/portal/section-card";
-import { ActivitiesView, type ActivityRecord } from "@/components/portal/student/activities-view";
+import {
+  ActivitiesView,
+  type ActivityRecord,
+} from "@/components/portal/student/activities-view";
 import { AcademicView } from "@/components/portal/student/academic-view";
 import { BasicView } from "@/components/portal/student/basic-view";
 import { FeesView } from "@/components/portal/student/fees-view";
-import { PerformanceView, type SemesterData } from "@/components/portal/student/performance-view";
-import { ReportView } from "@/components/portal/student/report-view";
+import {
+  PerformanceView,
+  type SemesterData,
+} from "@/components/portal/student/performance-view";
 import { StudentTabs, parseTab, type TabKey } from "@/components/portal/student-tabs";
+
+import { countDocuments, getDocuments } from "@/lib/data/documents";
+import { outlineButtonClass } from "@/lib/utils";
 import { requirePage } from "@/lib/auth/guard";
 import { can } from "@/lib/auth/permissions";
-import { getDepartmentByCode, getStudentByRegisterNo } from "@/lib/data/students";
-import { getAcademicInfo, getAchievements, getFeeRecord, getSemesterResults } from "@/lib/data/tabs";
-import { batchLabel, parseRegisterNumber } from "@/lib/register-number";
+
+import {
+  getDepartmentByCode,
+  getStudentByRegisterNo,
+} from "@/lib/data/students";
+
+import {
+  getAcademicInfo,
+  getAchievements,
+  getFeeRecord,
+  getSemesterResults,
+} from "@/lib/data/tabs";
+
+import {
+  batchLabel,
+  parseRegisterNumber,
+} from "@/lib/register-number";
+
 
 type Props = {
   params: Promise<{ registerNo: string }>;
   searchParams: Promise<{ tab?: string }>;
 };
 
-type StudentRow = NonNullable<Awaited<ReturnType<typeof getStudentByRegisterNo>>>;
-type DepartmentRow = NonNullable<Awaited<ReturnType<typeof getDepartmentByCode>>>;
+type StudentRow = NonNullable<
+  Awaited<ReturnType<typeof getStudentByRegisterNo>>
+>;
+
+type DepartmentRow = NonNullable<
+  Awaited<ReturnType<typeof getDepartmentByCode>>
+>;
+
 
 function Skeleton() {
   return (
@@ -47,9 +77,12 @@ function Skeleton() {
   );
 }
 
+
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-// Database rows -> plain, serialisable props for the read-only views.
+
+// Database rows -> serialisable props
+
 function toBasic(s: StudentRow) {
   return {
     name: s.name,
@@ -67,7 +100,10 @@ function toBasic(s: StudentRow) {
   };
 }
 
-function toAcademic(info: NonNullable<Awaited<ReturnType<typeof getAcademicInfo>>>) {
+
+function toAcademic(
+  info: NonNullable<Awaited<ReturnType<typeof getAcademicInfo>>>
+) {
   return {
     academicYear: info.academicYear,
     currentSemester: info.currentSemester,
@@ -86,7 +122,10 @@ function toAcademic(info: NonNullable<Awaited<ReturnType<typeof getAcademicInfo>
   };
 }
 
-function toSemesters(rows: Awaited<ReturnType<typeof getSemesterResults>>): SemesterData[] {
+
+function toSemesters(
+  rows: Awaited<ReturnType<typeof getSemesterResults>>
+): SemesterData[] {
   return rows.map((r) => ({
     semester: r.semester,
     gpa: r.gpa,
@@ -95,7 +134,10 @@ function toSemesters(rows: Awaited<ReturnType<typeof getSemesterResults>>): Seme
   }));
 }
 
-function toFees(fee: NonNullable<Awaited<ReturnType<typeof getFeeRecord>>>) {
+
+function toFees(
+  fee: NonNullable<Awaited<ReturnType<typeof getFeeRecord>>>
+) {
   return {
     tuition: fee.tuition,
     hostel: fee.hostel,
@@ -109,7 +151,10 @@ function toFees(fee: NonNullable<Awaited<ReturnType<typeof getFeeRecord>>>) {
   };
 }
 
-function toActivities(rows: Awaited<ReturnType<typeof getAchievements>>): ActivityRecord[] {
+
+function toActivities(
+  rows: Awaited<ReturnType<typeof getAchievements>>
+): ActivityRecord[] {
   return rows.map((r) => ({
     id: r.id,
     category: r.category,
@@ -118,6 +163,7 @@ function toActivities(rows: Awaited<ReturnType<typeof getAchievements>>): Activi
     eventDate: r.eventDate ? iso(r.eventDate) : "",
   }));
 }
+
 
 async function TabContent({
   tab,
@@ -132,7 +178,9 @@ async function TabContent({
   batch: string;
   isAdmin: boolean;
 }) {
+
   switch (tab) {
+
     case "basic":
       return (
         <SectionCard title="Basic Information" icon={GraduationCap}>
@@ -145,13 +193,19 @@ async function TabContent({
         </SectionCard>
       );
 
+
     case "academic": {
       const info = await getAcademicInfo(student.id);
+
       return (
         <SectionCard title="Academic Information" icon={BookOpen}>
           <AcademicView
             programme={department.programme}
-            department={{ name: department.name, degree: department.degree, branch: department.branch }}
+            department={{
+              name: department.name,
+              degree: department.degree,
+              branch: department.branch,
+            }}
             batch={batch}
             data={info ? toAcademic(info) : null}
           />
@@ -159,8 +213,10 @@ async function TabContent({
       );
     }
 
+
     case "performance": {
       const rows = await getSemesterResults(student.id);
+
       return (
         <SectionCard title="Academic Performance" icon={TrendingUp}>
           <PerformanceView semesters={toSemesters(rows)} />
@@ -168,9 +224,12 @@ async function TabContent({
       );
     }
 
+
     case "fees": {
-      if (!isAdmin) return null; // defence in depth: the page already redirects USER away from this tab
+      if (!isAdmin) return null;
+
       const fee = await getFeeRecord(student.id);
+
       return (
         <SectionCard title="Fee Payment Information" icon={IndianRupee}>
           <FeesView data={fee ? toFees(fee) : null} />
@@ -178,118 +237,273 @@ async function TabContent({
       );
     }
 
+
     case "activities": {
       const rows = await getAchievements(student.id);
+
       return (
-        <SectionCard title="Activities and Achievements" icon={Award}>
+        <SectionCard
+          title="Activities and Achievements"
+          icon={Award}
+        >
           <ActivitiesView records={toActivities(rows)} />
         </SectionCard>
       );
     }
 
+
     case "report": {
-      // Fees are loaded only for ADMIN, so a USER's report never even queries them.
-      const [info, semesters, fee, activities] = await Promise.all([
-        getAcademicInfo(student.id),
-        getSemesterResults(student.id),
-        isAdmin ? getFeeRecord(student.id) : Promise.resolve(null),
-        getAchievements(student.id),
-      ]);
+
+      const [info, semesters, fee, activities] =
+        await Promise.all([
+          getAcademicInfo(student.id),
+          getSemesterResults(student.id),
+          isAdmin
+            ? getFeeRecord(student.id)
+            : Promise.resolve(null),
+          getAchievements(student.id),
+        ]);
+
       return (
-        <SectionCard title="Cumulative Report" icon={ClipboardList}>
-          <ReportView
+        <SectionCard
+          title="Cumulative Report"
+          icon={ClipboardList}
+          action={
+            <a
+              href={`/api/students/${student.registerNo}/report`}
+              download
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-white px-3 text-sm font-semibold text-navy hover:bg-slate-100"
+            >
+              <Download className="size-4" aria-hidden="true" />
+              Download full report (PDF)
+            </a>
+          }
+        >
+
+          <div className="space-y-6">
+
+            <div>
+              <h3 className="mb-3 text-base font-semibold text-navy">
+                Academic Information
+              </h3>
+
+              <AcademicView
+                programme={department.programme}
+                department={{
+                  name: department.name,
+                  degree: department.degree,
+                  branch: department.branch,
+                }}
+                batch={batch}
+                data={info ? toAcademic(info) : null}
+              />
+            </div>
+
+
+            <div>
+              <h3 className="mb-3 text-base font-semibold text-navy">
+                Academic Performance
+              </h3>
+
+              <PerformanceView
+                semesters={toSemesters(semesters)}
+              />
+            </div>
+
+
+            {isAdmin && (
+              <div>
+                <h3 className="mb-3 text-base font-semibold text-navy">
+                  Fee Payment Information
+                </h3>
+
+                <FeesView
+                  data={fee ? toFees(fee) : null}
+                />
+              </div>
+            )}
+
+
+            <div>
+              <h3 className="mb-3 text-base font-semibold text-navy">
+                Activities and Achievements
+              </h3>
+
+              <ActivitiesView
+                records={toActivities(activities)}
+              />
+            </div>
+
+          </div>
+
+        </SectionCard>
+      );
+    }
+
+
+    case "documents": {
+      const docs = await getDocuments(student.id, isAdmin);
+
+      return (
+        <SectionCard title="Documents" icon={FolderOpen}>
+          <DocumentsView
             registerNo={student.registerNo}
-            departmentName={department.name}
-            programme={department.programme}
-            degree={department.degree}
-            branch={department.branch}
-            batch={batch}
-            basic={toBasic(student)}
-            academic={info ? toAcademic(info) : null}
-            semesters={toSemesters(semesters)}
-            fees={isAdmin ? (fee ? toFees(fee) : null) : undefined} // undefined = section hidden
-            activities={toActivities(activities)}
+            docs={docs}
+            isAdmin={isAdmin}
           />
         </SectionCard>
       );
     }
-        case "documents": {
-      const docs = await getDocuments(student.id, isAdmin);
-      return (
-        <SectionCard title="Documents" icon={FolderOpen}>
-          <DocumentsView registerNo={student.registerNo} docs={docs} isAdmin={isAdmin} />
-        </SectionCard>
-      );
-    }
-    default: return null;
+
+
+    default:
+      return null;
   }
 }
 
-async function StudentContent({ params, searchParams }: Props) {
+
+async function StudentContent({
+  params,
+  searchParams,
+}: Props) {
+
   const { registerNo } = await params;
   const { tab: tabParam } = await searchParams;
 
-  const session = await requirePage("/portal/students/[registerNo]");
+  const session = await requirePage(
+    "/portal/students/[registerNo]"
+  );
 
-  // Never trust the URL: validate before touching the database.
+
+  // Validate register number
+
   const parsed = parseRegisterNumber(registerNo);
+
   if (!parsed.ok) notFound();
-  const department = await getDepartmentByCode(parsed.value.deptCode);
+
+
+  const department = await getDepartmentByCode(
+    parsed.value.deptCode
+  );
+
   if (!department) notFound();
 
-  const batch = batchLabel(parsed.value.joiningYear, department.durationYears);
-  const student = await getStudentByRegisterNo(parsed.value.registerNo);
+
+  const batch = batchLabel(
+    parsed.value.joiningYear,
+    department.durationYears
+  );
+
+
+  const student = await getStudentByRegisterNo(
+    parsed.value.registerNo
+  );
+
 
   const backLink = (
-    <Link href="/portal/students" className="inline-flex items-center gap-1 text-sm font-medium text-navy hover:underline">
-      <ArrowLeft className="size-4" aria-hidden />
+    <Link
+      href="/portal/students"
+      className="inline-flex items-center gap-1 text-sm font-medium text-navy hover:underline"
+    >
+      <ArrowLeft className="size-4" aria-hidden="true" />
       New search
     </Link>
   );
 
-  // Read-only app: a missing or removed record is only reported, never created.
+
+  // Missing or removed student record
+
   if (!student || student.deletedAt) {
     return (
       <div className="space-y-4">
+
         {backLink}
+
         <SectionCard title="No record found" icon={SearchX}>
           <p className="text-slate-700">
-            No student record exists for register number <strong>{parsed.value.registerNo}</strong>.
+            No student record exists for register number{" "}
+            <strong>{parsed.value.registerNo}</strong>.
           </p>
         </SectionCard>
+
       </div>
     );
   }
 
-  const isAdmin = can(session.user.role, "fees.access");
+
+  const isAdmin = can(
+    session.user.role,
+    "fees.access"
+  );
+
+
   let tab = parseTab(tabParam);
-  if (tab === "fees" && !isAdmin) tab = "basic"; // Fees is ADMIN only
-  const docCount = await countDocuments(student.id, isAdmin);
+
+  if (tab === "fees" && !isAdmin) {
+    tab = "basic";
+  }
+
+
+  const docCount = await countDocuments(
+    student.id,
+    isAdmin
+  );
+
+
   return (
     <div className="space-y-4">
+
       {backLink}
-            <div className="flex flex-wrap items-start justify-between gap-3">
+
+
+      <div className="flex flex-wrap items-start justify-between gap-3">
+
         <div>
-          <h2 className="text-xl font-bold text-navy">{student.name}</h2>
+          <h2 className="text-xl font-bold text-navy">
+            {student.name}
+          </h2>
+
           <p className="text-sm text-slate-600">
             {student.registerNo} &middot; {department.name} &middot; Batch {batch}
           </p>
         </div>
+
+
         {docCount > 0 && (
-          <a href={`/api/students/${student.registerNo}/documents/zip`} download className={outlineButtonClass}>
-            <Archive className="size-4" aria-hidden /> Download all documents ({docCount})
+          <a
+            href={`/api/students/${student.registerNo}/documents/zip`}
+            download
+            className={outlineButtonClass}
+          >
+            <Archive className="size-4" aria-hidden="true" />
+            Download all documents ({docCount})
           </a>
         )}
+
       </div>
 
-      <StudentTabs registerNo={student.registerNo} active={tab} isAdmin={isAdmin} />
+
+      <StudentTabs
+        registerNo={student.registerNo}
+        active={tab}
+        isAdmin={isAdmin}
+      />
+
 
       <Suspense key={tab} fallback={<Skeleton />}>
-        <TabContent tab={tab} student={student} department={department} batch={batch} isAdmin={isAdmin} />
+        <TabContent
+          tab={tab}
+          student={student}
+          department={department}
+          batch={batch}
+          isAdmin={isAdmin}
+        />
       </Suspense>
+
     </div>
   );
 }
+
 
 export default function StudentPage(props: Props) {
   return (
