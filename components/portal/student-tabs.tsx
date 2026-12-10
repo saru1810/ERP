@@ -8,6 +8,7 @@ export const STUDENT_TABS = [
   { key: "fees", label: "Fee Payment", adminOnly: true },
   { key: "documents", label: "Documents", adminOnly: false },
   { key: "activities", label: "Activities & Achievements", adminOnly: false },
+  { key: "report", label: "Cumulative Report", adminOnly: false },
 ] as const;
 
 export type TabKey = (typeof STUDENT_TABS)[number]["key"];
