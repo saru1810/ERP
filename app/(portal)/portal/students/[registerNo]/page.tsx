@@ -29,30 +29,34 @@ import {
   PerformanceView,
   type SemesterData,
 } from "@/components/portal/student/performance-view";
-import { StudentTabs, parseTab, type TabKey } from "@/components/portal/student-tabs";
+import {
+  StudentTabs,
+  parseTab,
+  type TabKey,
+} from "@/components/portal/student-tabs";
 
-import { countDocuments, getDocuments } from "@/lib/data/documents";
+import {
+  getDocuments,
+  hasDocument,
+} from "@/lib/data/documents";
 import { outlineButtonClass } from "@/lib/utils";
 import { requirePage } from "@/lib/auth/guard";
 import { can } from "@/lib/auth/permissions";
-
+import { PhotoCard } from "@/components/portal/student/photo-card";
 import {
   getDepartmentByCode,
   getStudentByRegisterNo,
 } from "@/lib/data/students";
-
 import {
   getAcademicInfo,
   getAchievements,
   getFeeRecord,
   getSemesterResults,
 } from "@/lib/data/tabs";
-
 import {
   batchLabel,
   parseRegisterNumber,
 } from "@/lib/register-number";
-
 
 type Props = {
   params: Promise<{ registerNo: string }>;
@@ -67,7 +71,6 @@ type DepartmentRow = NonNullable<
   Awaited<ReturnType<typeof getDepartmentByCode>>
 >;
 
-
 function Skeleton() {
   return (
     <div className="space-y-4" aria-busy="true">
@@ -77,9 +80,7 @@ function Skeleton() {
   );
 }
 
-
 const iso = (d: Date) => d.toISOString().slice(0, 10);
-
 
 // Database rows -> serialisable props
 
@@ -99,7 +100,6 @@ function toBasic(s: StudentRow) {
     religion: s.religion,
   };
 }
-
 
 function toAcademic(
   info: NonNullable<Awaited<ReturnType<typeof getAcademicInfo>>>
@@ -122,7 +122,6 @@ function toAcademic(
   };
 }
 
-
 function toSemesters(
   rows: Awaited<ReturnType<typeof getSemesterResults>>
 ): SemesterData[] {
@@ -133,7 +132,6 @@ function toSemesters(
     subjects: r.subjects,
   }));
 }
-
 
 function toFees(
   fee: NonNullable<Awaited<ReturnType<typeof getFeeRecord>>>
@@ -151,7 +149,6 @@ function toFees(
   };
 }
 
-
 function toActivities(
   rows: Awaited<ReturnType<typeof getAchievements>>
 ): ActivityRecord[] {
@@ -163,7 +160,6 @@ function toActivities(
     eventDate: r.eventDate ? iso(r.eventDate) : "",
   }));
 }
-
 
 async function TabContent({
   tab,
@@ -178,21 +174,31 @@ async function TabContent({
   batch: string;
   isAdmin: boolean;
 }) {
-
   switch (tab) {
+    case "basic": {
+      const hasPhoto = await hasDocument(student.id, "PHOTO");
 
-    case "basic":
       return (
         <SectionCard title="Basic Information" icon={GraduationCap}>
-          <BasicView
-            registerNo={student.registerNo}
-            departmentName={department.name}
-            batch={batch}
-            data={toBasic(student)}
-          />
+          <div className="flex flex-col-reverse gap-6 sm:flex-row-reverse sm:items-start">
+            <PhotoCard
+              registerNo={student.registerNo}
+              name={student.name}
+              hasPhoto={hasPhoto}
+            />
+
+            <div className="min-w-0 flex-1">
+              <BasicView
+                registerNo={student.registerNo}
+                departmentName={department.name}
+                batch={batch}
+                data={toBasic(student)}
+              />
+            </div>
+          </div>
         </SectionCard>
       );
-
+    }
 
     case "academic": {
       const info = await getAcademicInfo(student.id);
@@ -213,7 +219,6 @@ async function TabContent({
       );
     }
 
-
     case "performance": {
       const rows = await getSemesterResults(student.id);
 
@@ -223,7 +228,6 @@ async function TabContent({
         </SectionCard>
       );
     }
-
 
     case "fees": {
       if (!isAdmin) return null;
@@ -236,7 +240,6 @@ async function TabContent({
         </SectionCard>
       );
     }
-
 
     case "activities": {
       const rows = await getAchievements(student.id);
@@ -251,18 +254,13 @@ async function TabContent({
       );
     }
 
-
     case "report": {
-
-      const [info, semesters, fee, activities] =
-        await Promise.all([
-          getAcademicInfo(student.id),
-          getSemesterResults(student.id),
-          isAdmin
-            ? getFeeRecord(student.id)
-            : Promise.resolve(null),
-          getAchievements(student.id),
-        ]);
+      const [info, semesters, fee, activities] = await Promise.all([
+        getAcademicInfo(student.id),
+        getSemesterResults(student.id),
+        isAdmin ? getFeeRecord(student.id) : Promise.resolve(null),
+        getAchievements(student.id),
+      ]);
 
       return (
         <SectionCard
@@ -279,9 +277,7 @@ async function TabContent({
             </a>
           }
         >
-
           <div className="space-y-6">
-
             <div>
               <h3 className="mb-3 text-base font-semibold text-navy">
                 Academic Information
@@ -299,7 +295,6 @@ async function TabContent({
               />
             </div>
 
-
             <div>
               <h3 className="mb-3 text-base font-semibold text-navy">
                 Academic Performance
@@ -310,19 +305,15 @@ async function TabContent({
               />
             </div>
 
-
             {isAdmin && (
               <div>
                 <h3 className="mb-3 text-base font-semibold text-navy">
                   Fee Payment Information
                 </h3>
 
-                <FeesView
-                  data={fee ? toFees(fee) : null}
-                />
+                <FeesView data={fee ? toFees(fee) : null} />
               </div>
             )}
-
 
             <div>
               <h3 className="mb-3 text-base font-semibold text-navy">
@@ -333,19 +324,31 @@ async function TabContent({
                 records={toActivities(activities)}
               />
             </div>
-
           </div>
-
         </SectionCard>
       );
     }
-
 
     case "documents": {
       const docs = await getDocuments(student.id, isAdmin);
 
       return (
-        <SectionCard title="Documents" icon={FolderOpen}>
+        <SectionCard
+          title="Documents"
+          icon={FolderOpen}
+          action={
+            docs.length > 0 ? (
+              <a
+                href={`/api/students/${student.registerNo}/documents/zip`}
+                download
+                className={outlineButtonClass}
+              >
+                <Archive className="size-4" aria-hidden />
+                Download all documents ({docs.length})
+              </a>
+            ) : null
+          }
+        >
           <DocumentsView
             registerNo={student.registerNo}
             docs={docs}
@@ -355,18 +358,15 @@ async function TabContent({
       );
     }
 
-
     default:
       return null;
   }
 }
 
-
 async function StudentContent({
   params,
   searchParams,
 }: Props) {
-
   const { registerNo } = await params;
   const { tab: tabParam } = await searchParams;
 
@@ -374,13 +374,10 @@ async function StudentContent({
     "/portal/students/[registerNo]"
   );
 
-
   // Validate register number
-
   const parsed = parseRegisterNumber(registerNo);
 
   if (!parsed.ok) notFound();
-
 
   const department = await getDepartmentByCode(
     parsed.value.deptCode
@@ -388,17 +385,14 @@ async function StudentContent({
 
   if (!department) notFound();
 
-
   const batch = batchLabel(
     parsed.value.joiningYear,
     department.durationYears
   );
 
-
   const student = await getStudentByRegisterNo(
     parsed.value.registerNo
   );
-
 
   const backLink = (
     <Link
@@ -410,13 +404,10 @@ async function StudentContent({
     </Link>
   );
 
-
   // Missing or removed student record
-
   if (!student || student.deletedAt) {
     return (
       <div className="space-y-4">
-
         {backLink}
 
         <SectionCard title="No record found" icon={SearchX}>
@@ -425,17 +416,14 @@ async function StudentContent({
             <strong>{parsed.value.registerNo}</strong>.
           </p>
         </SectionCard>
-
       </div>
     );
   }
-
 
   const isAdmin = can(
     session.user.role,
     "fees.access"
   );
-
 
   let tab = parseTab(tabParam);
 
@@ -443,21 +431,12 @@ async function StudentContent({
     tab = "basic";
   }
 
-
-  const docCount = await countDocuments(
-    student.id,
-    isAdmin
-  );
-
-
   return (
     <div className="space-y-4">
-
       {backLink}
 
-
+      {/* Student header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
-
         <div>
           <h2 className="text-xl font-bold text-navy">
             {student.name}
@@ -467,28 +446,13 @@ async function StudentContent({
             {student.registerNo} &middot; {department.name} &middot; Batch {batch}
           </p>
         </div>
-
-
-        {docCount > 0 && (
-          <a
-            href={`/api/students/${student.registerNo}/documents/zip`}
-            download
-            className={outlineButtonClass}
-          >
-            <Archive className="size-4" aria-hidden="true" />
-            Download all documents ({docCount})
-          </a>
-        )}
-
       </div>
-
 
       <StudentTabs
         registerNo={student.registerNo}
         active={tab}
         isAdmin={isAdmin}
       />
-
 
       <Suspense key={tab} fallback={<Skeleton />}>
         <TabContent
@@ -499,11 +463,9 @@ async function StudentContent({
           isAdmin={isAdmin}
         />
       </Suspense>
-
     </div>
   );
 }
-
 
 export default function StudentPage(props: Props) {
   return (
