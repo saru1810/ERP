@@ -1,0 +1,309 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  // The connection URL lives in prisma.config.ts, not here (Prisma 7).
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum Programme {
+  UG
+  PG
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER // displayed as "Transgender"
+}
+
+enum BloodGroup {
+  A_POS
+  A_NEG
+  B_POS
+  B_NEG
+  AB_POS
+  AB_NEG
+  O_POS
+  O_NEG
+}
+
+enum Community {
+  OC
+  BC
+  BCM
+  MBC
+  DNC
+  SC
+  SCA
+  ST
+}
+
+enum Religion {
+  HINDU
+  MUSLIM
+  CHRISTIAN
+  OTHER
+}
+
+enum AdmissionType {
+  COUNSELLING
+  MANAGEMENT
+}
+
+enum StudentStatus {
+  STUDYING
+  COMPLETED
+  DISCONTINUED
+}
+
+enum DocumentType {
+  PHOTO
+  MARKSHEET_10
+  MARKSHEET_12
+  DEGREE_CERTIFICATE
+  TRANSFER_CERTIFICATE
+  COMMUNITY_CERTIFICATE
+  AADHAAR_DOCUMENT
+}
+
+enum AchievementCategory {
+  SPORTS
+  CULTURAL
+  TECH_SYMPOSIUM
+  PAPER_PRESENTATION
+  PROJECT
+  HACKATHON
+  NSS_NCC
+}
+
+enum AchievementResult {
+  PARTICIPATION
+  WINNER
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  collegeId          String? // ERP merge: nullable on every table
+  username           String    @unique
+  passwordHash       String // format: scrypt$N$r$p$salt$hash
+  role               Role      @default(USER)
+  isActive           Boolean   @default(true)
+  mustChangePassword Boolean   @default(true)
+  failedLogins       Int       @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  departmentId       String? // lets an HOD be limited to one department later
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  department Department? @relation(fields: [departmentId], references: [id])
+  sessions   Session[]
+
+  @@index([role])
+  @@index([departmentId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  collegeId String?
+  userId    String
+  tokenHash String   @unique // SHA-256 of the cookie token; the raw token is never stored
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  collegeId String?
+  action    String
+  entity    String
+  entityId  String?
+  actorId   String? // deliberately NOT a foreign key: audit rows must survive user changes
+  details   Json? // field names and non-PII facts only, never PII values
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([actorId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+model Department {
+  id            String    @id @default(cuid())
+  collegeId     String?
+  code          String    @unique // e.g. "104"
+  name          String
+  shortName     String
+  programme     Programme
+  degree        String // B.E. / B.Tech. / M.E. / MCA
+  branch        String
+  durationYears Int
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  students Student[]
+  users    User[]
+}
+
+model Student {
+  id            String     @id @default(cuid())
+  collegeId     String?
+  registerNo    String     @unique
+  name          String
+  departmentId  String
+  joiningYear   Int
+  gender        Gender
+  bloodGroup    BloodGroup
+  dob           DateTime   @db.Date
+  fatherName    String
+  motherName    String
+  address       String
+  mobileStudent String
+  mobileParent  String
+  email         String?
+  aadhaarEnc    String? // AES-256-GCM ciphertext (step 11). Never selected in list or lookup queries.
+  aadhaarLast4  String?
+  aadhaarHash   String?    @unique // HMAC-SHA256, for duplicate detection only
+  community     Community
+  religion      Religion
+  deletedAt     DateTime? // soft delete: students are never hard-deleted
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  department      Department      @relation(fields: [departmentId], references: [id])
+  academicInfo    AcademicInfo?
+  semesterResults SemesterResult[]
+  feeRecord       FeeRecord?
+  documents       Document[]
+  achievements    Achievement[]
+
+  @@index([departmentId])
+  @@index([joiningYear])
+  @@index([name])
+}
+
+model AcademicInfo {
+  id               String        @id @default(cuid())
+  collegeId        String?
+  studentId        String        @unique
+  academicYear     String
+  currentSemester  Int
+  regulation       String
+  admissionType    AdmissionType
+  firstGraduate    Boolean
+  currentStatus    StudentStatus
+  totalWorkingDays Int
+  daysPresent      Int
+  school10Name     String
+  school10Pct      Float
+  school12Name     String
+  school12Pct      Float
+  ugCollegeName    String?
+  ugPct            Float?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model SemesterResult {
+  id        String   @id @default(cuid())
+  collegeId String?
+  studentId String
+  semester  Int // 1 to 8
+  gpa       Float?
+  cgpa      Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  student  Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subjects SubjectGrade[]
+
+  @@unique([studentId, semester])
+}
+
+model SubjectGrade {
+  id               String   @id @default(cuid())
+  collegeId        String?
+  semesterResultId String
+  code             String
+  name             String
+  monthYear        String // "2026-05"
+  grade            String // allowed values live in lib/grades.ts
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  semesterResult SemesterResult @relation(fields: [semesterResultId], references: [id], onDelete: Cascade)
+
+  @@index([semesterResultId])
+}
+
+model FeeRecord {
+  id            String   @id @default(cuid())
+  collegeId     String?
+  studentId     String   @unique
+  tuition       Int      @default(0) // whole rupees
+  hostel        Int      @default(0)
+  breakage      Int      @default(0)
+  scholarship   Int      @default(0)
+  amountPaid    Int      @default(0)
+  busRoute      String?
+  boardingPoint String?
+  busFee        Int      @default(0)
+  busPaid       Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model Document {
+  id           String       @id @default(cuid())
+  collegeId    String?
+  studentId    String
+  type         DocumentType
+  objectKey    String // students/<studentId>/<type>/<uuid>, never the user's file name
+  fileName     String
+  mimeType     String
+  sizeBytes    Int
+  uploadedById String? // plain id, not a foreign key, so it works with any auth setup
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, type])
+}
+
+model Achievement {
+  id             String              @id @default(cuid())
+  collegeId      String?
+  studentId      String
+  category       AchievementCategory
+  title          String
+  result         AchievementResult
+  eventDate      DateTime?           @db.Date
+  certificateKey String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+}

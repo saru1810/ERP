@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/* Tailwind v4, CSS-first. Tokens match the college's other portal. */
+@theme inline {
+  --color-navy: #0a2540;
+  --color-navy-dark: #061a30;
+  --color-crimson: #d9381e;
+  --color-emerald: #10b981;
+  --color-emerald-strong: #047857;
+  --color-emerald-stronger: #065f46;
+
+  --color-background: #f8fafc;
+  --color-foreground: #0f172a;
+
+  --shadow-card: 0 1px 3px rgba(10, 37, 64, 0.05), 0 1px 2px rgba(10, 37, 64, 0.03);
+
+  /* Fonts are loaded in app/layout.tsx via next/font and exposed as these variables. */
+  --font-sans: var(--font-public-sans), var(--font-noto-tamil), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  color-scheme: light; /* the portal is light-only */
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  /* Tamil script needs at least 1.45; 1.5 covers both. */
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible keyboard focus everywhere (a11y requirement for the hardening step). */
+:focus-visible {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 2px;
+}
+
+/* Respect users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
