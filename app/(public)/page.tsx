@@ -18,6 +18,18 @@ async function RedirectIfSignedIn() {
 export default function HomePage() {
   return (
     <>
+       <AppHeader />
+      <main className="container mx-auto w-full max-w-[1180px] flex-1 px-4 py-8 sm:px-8">
+        <div className="mx-auto max-w-xl">
+          <SectionCard title="Student Records" icon={GraduationCap}>
+            <p className="mb-6 text-slate-700">
+              For authorised office staff only. Sign in to look up and manage student records.
+            </p>
+            <EnterPortal />
+          </SectionCard>
+        </div>
+      </main>
+      <AppFooter />
       <Suspense fallback={null}>
         <RedirectIfSignedIn />
       </Suspense>
