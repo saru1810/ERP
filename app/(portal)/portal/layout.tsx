@@ -15,10 +15,7 @@ async function PortalShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <AppHeader
-        user={{ username: session.user.username, role: session.user.role }}
-        logoutAction={logoutAction}
-      />
+      <AppHeader user={{ username: session.user.username, role: session.user.role }} />
       <main className={mainClass}>{children}</main>
       <AppFooter />
     </>

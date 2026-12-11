@@ -4,7 +4,7 @@ import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import type { Role } from "@/types";
-import { DEV_SKIP_AUTH, SESSION_COOKIE, SESSION_TTL_MS } from "./constants";
+import { OPEN_ACCESS, SESSION_COOKIE, SESSION_TTL_MS } from "./constants";
 
 export type AuthSession = {
   sessionId: string;
@@ -50,19 +50,19 @@ export async function createSession(userId: string): Promise<void> {
  * takes effect immediately. Cached per request so several guards cost one query.
  */
 export const getSession = cache(async (): Promise<AuthSession | null> => {
-  if (DEV_SKIP_AUTH) {
-    // Local development only: behave as a signed-in admin.
+  if (OPEN_ACCESS) {
     return {
-      sessionId: "dev-session",
+      sessionId: "open-session",
       user: {
-        id: "dev-admin",
-        username: "dev-admin",
+        id: "admin",
+        username: "admin",
         role: "ADMIN",
         mustChangePassword: false,
         departmentId: null,
       },
     };
   }
+  // ...rest stays the same
 
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;

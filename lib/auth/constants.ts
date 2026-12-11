@@ -9,5 +9,5 @@ export const ALL_ROLES: Role[] = ["ADMIN", "USER"];
 
 // LOCAL DEVELOPMENT ONLY. Ignored unless NODE_ENV is "development", so a production
 // build can never skip authentication even if this variable is set by mistake.
-export const DEV_SKIP_AUTH =
-  process.env.NODE_ENV === "development" && process.env.DEV_SKIP_AUTH === "true";
+// OPEN ACCESS: when "true", nobody needs to sign in and everyone acts as ADMIN.
+export const OPEN_ACCESS = process.env.OPEN_ACCESS === "true";

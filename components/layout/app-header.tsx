@@ -49,15 +49,13 @@ export function AppHeader({
         {user && (
           <nav className="flex shrink-0 items-center gap-2" aria-label="Account">
             {isAdmin && createAccountSlot}
-            <Link href="/portal/account" className={navButtonClass}>
-              <User className="size-4" aria-hidden />
-              <span className="hidden sm:inline">{user.username}</span>
-              {isAdmin && (
-                <span className="rounded-full bg-navy px-2 py-0.5 text-[10px] font-bold text-white">
-                  ADMIN
-                </span>
-              )}
-            </Link>
+        <span className={navButtonClass}>
+  <User className="size-4" aria-hidden />
+  <span className="hidden sm:inline">{user.username}</span>
+  {isAdmin && (
+    <span className="rounded-full bg-navy px-2 py-0.5 text-[10px] font-bold text-white">ADMIN</span>
+  )}
+</span>
             {logoutAction && (
               <form action={logoutAction}>
                 <button type="submit" className={navButtonClass}>
