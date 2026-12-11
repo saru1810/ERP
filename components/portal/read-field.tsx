@@ -1,24 +1,27 @@
 import type { ReactNode } from "react";
 
-/** Wraps a set of ReadField items in a responsive grid. Pass a className to change the columns. */
+/** Wraps ReadField rows. Two columns on large screens; each row is "label : value". */
 export function ReadGrid({
   children,
-  className = "sm:grid-cols-2 lg:grid-cols-3",
+  className = "lg:grid-cols-2",
 }: {
   children: ReactNode;
   className?: string;
 }) {
-  return <dl className={`grid gap-4 ${className}`}>{children}</dl>;
+  return <dl className={`grid gap-x-8 ${className}`}>{children}</dl>;
 }
 
-/** One read-only label and value pair. Empty values show a dash so the layout never collapses. */
+/** One read-only row: label on the left, value beside it. Empty values show a dash. */
 export function ReadField({ label, children }: { label: string; children?: ReactNode }) {
   const empty = children === undefined || children === null || children === "";
   return (
-    <div className="space-y-1">
-      <dt className="text-sm font-medium text-slate-600">{label}</dt>
-      <dd className="min-h-[42px] whitespace-pre-line break-words rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900">
-        {empty ? <span className="text-slate-400">-</span> : children}
+    <div className="flex items-start gap-3 border-b border-slate-100 py-2.5">
+      <dt className="w-40 shrink-0 text-sm font-medium text-slate-600 sm:w-48">
+        {label}
+        <span aria-hidden="true"> :</span>
+      </dt>
+      <dd className="min-w-0 flex-1 whitespace-pre-line break-words text-sm font-semibold text-slate-900">
+        {empty ? <span className="font-normal text-slate-400">-</span> : children}
       </dd>
     </div>
   );

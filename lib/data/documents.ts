@@ -19,3 +19,6 @@ export function countDocuments(studentId: string, includeAadhaar: boolean) {
 export async function hasDocument(studentId: string, type: "PHOTO") {
   return (await prisma.document.count({ where: { studentId, type } })) > 0;
 }
+export async function hasPhoto(studentId: string): Promise<boolean> {
+  return (await prisma.document.count({ where: { studentId, type: "PHOTO" } })) > 0;
+}

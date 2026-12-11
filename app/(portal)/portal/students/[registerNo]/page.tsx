@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-
+import { countDocuments,hasPhoto } from "@/lib/data/documents";
 import {
   ArrowLeft,
   Archive,
@@ -175,30 +175,20 @@ async function TabContent({
   isAdmin: boolean;
 }) {
   switch (tab) {
-    case "basic": {
-      const hasPhoto = await hasDocument(student.id, "PHOTO");
-
-      return (
-        <SectionCard title="Basic Information" icon={GraduationCap}>
-          <div className="flex flex-col-reverse gap-6 sm:flex-row-reverse sm:items-start">
-            <PhotoCard
-              registerNo={student.registerNo}
-              name={student.name}
-              hasPhoto={hasPhoto}
-            />
-
-            <div className="min-w-0 flex-1">
-              <BasicView
-                registerNo={student.registerNo}
-                departmentName={department.name}
-                batch={batch}
-                data={toBasic(student)}
-              />
-            </div>
-          </div>
-        </SectionCard>
-      );
-    }
+   case "basic": {
+  const photo = await hasPhoto(student.id);
+  return (
+    <SectionCard title="Basic Information" icon={GraduationCap}>
+      <BasicView
+        registerNo={student.registerNo}
+        departmentName={department.name}
+        batch={batch}
+        data={toBasic(student)}
+        hasPhoto={photo}
+      />
+    </SectionCard>
+  );
+}
 
     case "academic": {
       const info = await getAcademicInfo(student.id);
@@ -260,7 +250,9 @@ async function TabContent({
         getSemesterResults(student.id),
         isAdmin ? getFeeRecord(student.id) : Promise.resolve(null),
         getAchievements(student.id),
+        hasPhoto(student.id),
       ]);
+      
 
       return (
         <SectionCard

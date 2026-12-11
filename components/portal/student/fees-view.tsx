@@ -48,23 +48,22 @@ export function FeesView({ data }: { data: FeesData | null }) {
           <ReadField label={label("busPaid")}>{data.busPaid ? "Yes" : "No"}</ReadField>
         </ReadGrid>
       </div>
-
-      <dl className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-3">
-        <div>
-          <dt className="text-xs font-medium text-slate-600">{label("totalFee")}</dt>
-          <dd className="text-xl font-bold text-navy">{inr(summary.total)}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-medium text-slate-600">{label("balance")}</dt>
-          <dd className="text-xl font-bold text-navy">{inr(summary.balance)}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-medium text-slate-600">{label("feeStatus")}</dt>
-          <dd className="pt-1">
-            <StatusPill tone={summary.status === "Cleared" ? "green" : "yellow"}>{summary.status}</StatusPill>
-          </dd>
-        </div>
-      </dl>
+<dl className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2">
+  <div className="flex items-center gap-3 border-b border-slate-200 py-2.5">
+    <dt className="w-40 shrink-0 text-sm font-medium text-slate-600 sm:w-48">{label("totalFee")} :</dt>
+    <dd className="text-lg font-bold text-navy">{inr(summary.total)}</dd>
+  </div>
+  <div className="flex items-center gap-3 border-b border-slate-200 py-2.5">
+    <dt className="w-40 shrink-0 text-sm font-medium text-slate-600 sm:w-48">{label("balance")} :</dt>
+    <dd className="text-lg font-bold text-navy">{inr(summary.balance)}</dd>
+  </div>
+  <div className="flex items-center gap-3 py-2.5">
+    <dt className="w-40 shrink-0 text-sm font-medium text-slate-600 sm:w-48">{label("feeStatus")} :</dt>
+    <dd>
+      <StatusPill tone={summary.status === "Cleared" ? "green" : "yellow"}>{summary.status}</StatusPill>
+    </dd>
+  </div>
+</dl>
     </div>
   );
 }

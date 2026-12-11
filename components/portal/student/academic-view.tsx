@@ -38,45 +38,33 @@ export function AcademicView({ programme, department, batch, data }: Props) {
   return (
     <div className="space-y-6">
       <ReadGrid>
-        <ReadField label={label("department")}>{department.name}</ReadField>
-        <ReadField label={label("programme")}>{programme}</ReadField>
-        <ReadField label={label("degree")}>{department.degree}</ReadField>
-        <ReadField label={label("branch")}>{department.branch}</ReadField>
-        <ReadField label={label("batch")}>{batch}</ReadField>
-        <ReadField label={label("academicYear")}>{data.academicYear}</ReadField>
-        <ReadField label={label("currentSemester")}>{data.currentSemester}</ReadField>
-        <ReadField label={label("yearOfStudy")}>{yearLabel(data.currentSemester)}</ReadField>
-        <ReadField label={label("regulation")}>{data.regulation}</ReadField>
-        <ReadField label={label("admissionType")}>{optionLabel(ADMISSION_TYPE_OPTIONS, data.admissionType)}</ReadField>
-        <ReadField label={label("firstGraduate")}>{data.firstGraduate ? "Yes" : "No"}</ReadField>
-        <ReadField label={label("currentStatus")}>{optionLabel(STATUS_OPTIONS, data.currentStatus)}</ReadField>
-      </ReadGrid>
+  <ReadField label={label("totalWorkingDays")}>{data.totalWorkingDays}</ReadField>
+  <ReadField label={label("daysPresent")}>{data.daysPresent}</ReadField>
+  <ReadField label={label("attendancePct")}>{`${pct.toFixed(2)} %`}</ReadField>
+  <div className="flex items-start gap-3 border-b border-slate-100 py-2.5">
+    <dt className="w-40 shrink-0 text-sm font-medium text-slate-600 sm:w-48">
+      {label("hallTicket")}
+      <span aria-hidden="true"> :</span>
+    </dt>
+    <dd className="flex flex-1 items-center gap-2">
+      <StatusPill tone={eligible ? "green" : "red"}>{eligible ? "Eligible" : "Not Eligible"}</StatusPill>
+      <span className="text-xs text-slate-500">needs {ATTENDANCE_THRESHOLD}%</span>
+    </dd>
+  </div>
+</ReadGrid>
 
-      <ReadGrid className="sm:grid-cols-2 lg:grid-cols-4">
-        <ReadField label={label("totalWorkingDays")}>{data.totalWorkingDays}</ReadField>
-        <ReadField label={label("daysPresent")}>{data.daysPresent}</ReadField>
-        <ReadField label={label("attendancePct")}>{`${pct.toFixed(2)} %`}</ReadField>
-        <div className="space-y-1">
-          <span className="block text-sm font-medium text-slate-600">{label("hallTicket")}</span>
-          <div className="flex min-h-[42px] items-center gap-2">
-            <StatusPill tone={eligible ? "green" : "red"}>{eligible ? "Eligible" : "Not Eligible"}</StatusPill>
-            <span className="text-xs text-slate-500">needs {ATTENDANCE_THRESHOLD}%</span>
-          </div>
-        </div>
-      </ReadGrid>
-
-      <ReadGrid className="sm:grid-cols-2">
-        <ReadField label={label("school10Name")}>{data.school10Name}</ReadField>
-        <ReadField label={label("school10Pct")}>{`${data.school10Pct} %`}</ReadField>
-        <ReadField label={label("school12Name")}>{data.school12Name}</ReadField>
-        <ReadField label={label("school12Pct")}>{`${data.school12Pct} %`}</ReadField>
-        {programme === "PG" && (
-          <>
-            <ReadField label={label("ugCollegeName")}>{data.ugCollegeName}</ReadField>
-            <ReadField label={label("ugPct")}>{data.ugPct === null ? "" : `${data.ugPct} %`}</ReadField>
-          </>
-        )}
-      </ReadGrid>
+<ReadGrid>
+  <ReadField label={label("school10Name")}>{data.school10Name}</ReadField>
+  <ReadField label={label("school10Pct")}>{`${data.school10Pct} %`}</ReadField>
+  <ReadField label={label("school12Name")}>{data.school12Name}</ReadField>
+  <ReadField label={label("school12Pct")}>{`${data.school12Pct} %`}</ReadField>
+  {programme === "PG" && (
+    <>
+      <ReadField label={label("ugCollegeName")}>{data.ugCollegeName}</ReadField>
+      <ReadField label={label("ugPct")}>{data.ugPct === null ? "" : `${data.ugPct} %`}</ReadField>
+    </>
+  )}
+</ReadGrid>
     </div>
   );
 }

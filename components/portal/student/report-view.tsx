@@ -15,6 +15,7 @@ type Props = {
   basic: BasicData;
   academic: AcademicData | null;
   semesters: SemesterData[];
+  hasPhoto?: boolean;
   /** undefined = hide the section (USER role). null = ADMIN, but no record. */
   fees: FeesData | null | undefined;
   activities: ActivityRecord[];
@@ -33,7 +34,7 @@ export function ReportView(p: Props) {
   return (
     <div className="space-y-8">
       <Part title="1. Basic Information">
-        <BasicView registerNo={p.registerNo} departmentName={p.departmentName} batch={p.batch} data={p.basic} />
+        <BasicView registerNo={p.registerNo} departmentName={p.departmentName} batch={p.batch} data={p.basic} hasPhoto={p.hasPhoto} />
       </Part>
       <Part title="2. Academic Information">
         <AcademicView

@@ -1,4 +1,4 @@
-import { Download, Eye, FileText } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import { StatusPill } from "@/components/portal/status-pill";
 import { DOCUMENT_LABELS, DOCUMENT_TYPES } from "@/lib/document-types";
 import { outlineButtonClass } from "@/lib/utils";
@@ -25,9 +25,21 @@ export function DocumentsView({ registerNo, docs, isAdmin }: { registerNo: strin
 
             {doc && (
               <>
+                {/* A glimpse only: not clickable, no controls. */}
                 {doc.mimeType.startsWith("image/") ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`${base}?inline=1`} alt={DOCUMENT_LABELS[type]} className="h-40 w-auto rounded-lg border border-slate-200 object-contain" />
+                  <img
+                    src={`${base}?inline=1`}
+                    alt={DOCUMENT_LABELS[type]}
+                    className="h-40 w-full rounded-lg border border-slate-200 bg-slate-50 object-contain"
+                  />
+                ) : doc.mimeType === "application/pdf" ? (
+                  <iframe
+                    src={`${base}?inline=1#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+                    title={`${DOCUMENT_LABELS[type]} glimpse`}
+                    tabIndex={-1}
+                    className="pointer-events-none h-40 w-full rounded-lg border border-slate-200 bg-white"
+                  />
                 ) : (
                   <div className="flex h-40 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-400">
                     <FileText className="size-10" aria-hidden />
@@ -36,14 +48,9 @@ export function DocumentsView({ registerNo, docs, isAdmin }: { registerNo: strin
                 <p className="text-xs text-slate-500">
                   {doc.mimeType === "application/pdf" ? "PDF" : doc.mimeType.replace("image/", "").toUpperCase()} &middot; {size(doc.sizeBytes)}
                 </p>
-                <div className="flex flex-wrap gap-2">
-                  <a href={`${base}?inline=1`} target="_blank" rel="noopener noreferrer" className={outlineButtonClass}>
-                    <Eye className="size-4" aria-hidden /> Preview
-                  </a>
-                  <a href={base} download className={outlineButtonClass}>
-                    <Download className="size-4" aria-hidden /> Download
-                  </a>
-                </div>
+                <a href={base} download className={outlineButtonClass}>
+                  <Download className="size-4" aria-hidden /> Download
+                </a>
               </>
             )}
           </li>
